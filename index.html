@@ -364,13 +364,42 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 .mystery-ring{flex:none;height:auto}
 .hero-caption{margin-top:22px;text-align:center;justify-self:center}
 .hero-shirt.center{width:100%}
+
+.size-panel{padding:20px;background:#0a1330}
+.size-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.size-table{min-width:760px;margin:0;border-collapse:separate;border-spacing:0}
+.size-table th,.size-table td{padding:14px 8px;text-align:center;border-bottom:1px solid rgba(216,180,106,.18)}
+.size-table thead th{background:#111d45;color:var(--gold-light);font-size:15px}
+.size-table tbody th{background:#0d1734;color:var(--gold-light);white-space:nowrap}
+.size-table th:first-child{position:sticky;left:0;z-index:1;min-width:64px}
+.size-table td{color:#c9cfe2;font-size:12px;line-height:1.5;background:#0a1330}
+.size-table tbody tr:last-child th,.size-table tbody tr:last-child td{border-bottom:0}
+.size-note{margin-top:14px;color:#c9cfe2;font-size:14px}
+.size-scroll-hint{display:none;margin-bottom:8px}
+#faq details{background:linear-gradient(160deg,#101b40,#080f26);border-color:var(--line)}
+#faq details[open]{border-color:rgba(216,180,106,.65)}
+#faq summary{display:flex;align-items:flex-start;gap:12px;list-style:none;line-height:1.6;overflow-wrap:anywhere}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::after{content:"+";margin-left:auto;flex:none;color:var(--gold-light);font-size:20px;line-height:1.2}
+#faq details[open]>summary::after{content:"−"}
+.faq-q{color:var(--gold);font-family:var(--latin);font-weight:700;flex:none}
+.faq-more{font-family:var(--serif);font-size:20px;margin:28px 0 14px;color:var(--gold-light)}
+#faq .detail-body{overflow-wrap:anywhere}
+.pickup-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pickup-choices .choice{line-height:1.5;min-width:0}
+.pickup-choices input{flex:none;accent-color:var(--gold)}
+.pickup-choices .choice:has(input:checked){border-color:var(--gold);background:rgba(216,180,106,.12);color:var(--gold-light)}
+.privacy-notice{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;line-height:1.8;color:var(--muted);overflow-wrap:anywhere}
+.footer-privacy{max-width:760px;margin:24px auto 0}
+@media(max-width:850px){.size-scroll-hint{display:block}}
+@media(max-width:599px){.pickup-choices{grid-template-columns:1fr}.size-panel{padding:12px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
 <header class="nav" id="nav"><div class="wrap">
 <a href="#top" class="brand"><img src="./assets/rotaract-logo.png" alt="Rotaract"><span>DISTRICTS 3501 &amp; 3502</span></a>
-<nav class="nav-links" aria-label="主要導覽"><a href="#about">公益理念</a><a href="#designs">五款設計</a><a href="#order">公益認購</a><a href="#faq">常見問題</a></nav>
+<nav class="nav-links" aria-label="主要導覽"><a href="#about">公益理念</a><a href="#designs">五款設計</a><a href="#sizes">尺寸表</a><a href="#order">公益認購</a><a href="#faq">常見問題</a></nav>
 <a class="btn btn-sm" href="#order">立即認購</a>
 </div></header>
 <main id="main">
@@ -455,15 +484,35 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 </article></div>
 </div></section>
 
+<section class="block" id="sizes"><div class="wrap">
+<div class="sec-head"><div class="no">03 — Size Guide</div><h2>服飾尺寸表</h2><p>提供 XS、S、M、L、XL、2XL、3XL 共七種尺寸。</p><div class="divider"></div></div>
+<div class="panel size-panel">
+<p class="size-scroll-hint muted small">左右滑動可查看全部尺寸。</p>
+<div class="size-scroll" role="region" aria-label="服飾尺寸表，可左右捲動" tabindex="0">
+<table class="size-table">
+<caption class="sr-only">服飾尺寸表，單位為公分</caption>
+<thead><tr><th scope="col">尺寸</th><th scope="col">XS</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th><th scope="col">2XL</th><th scope="col">3XL</th></tr></thead>
+<tbody>
+<tr><th scope="row">胸寬</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
+<tr><th scope="row">衣長</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
+<tr><th scope="row">肩寬</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
+<tr><th scope="row">袖長</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="size-note">※ 實際胸寬／衣長尺寸表待廠商打樣確認後補齊更新，認購後若因版型需微調尺碼，將以主辦單位最終確認為準。</p>
+</div>
+</div></section>
+
 <section class="block" id="order"><div class="wrap">
-<div class="sec-head"><div class="no">03 — Pre-order</div><h2>立即認購公益服裝</h2><p>可同時選購整套收藏與單件隨機款，匯款資訊請見訂購人資料欄位。</p><div class="divider"></div></div>
+<div class="sec-head"><div class="no">04 — Pre-order</div><h2>立即認購公益服裝</h2><p>可同時選購整套收藏與單件隨機款，匯款資訊請見訂購人資料欄位。</p><div class="divider"></div></div>
 <form id="orderForm" novalidate>
 <div class="order-layout">
 <fieldset id="formFields" class="order-main">
 <legend class="sr-only">公益服裝認購表單</legend>
 <div class="panel plan featured">
 <div class="plan-head"><div><div class="plan-kicker">PLAN A</div><h3>整套收藏 5 件組</h3></div><div class="plan-price">NT$3,000 <small>／組</small></div></div>
-<p class="plan-desc">一次收齊四大服務 4 款＋十週年隱藏款 1 款，每件皆可分別選擇尺寸。</p>
+<p class="plan-desc">一次收齊四大服務 4 款＋十週年隱藏款 1 款，每件皆可分別選擇尺寸。</p><a class="inline-link small" href="#sizes">查看尺寸表</a>
 <div class="qty-line"><span>整套組數</span><div class="stepper"><button type="button" data-set-change="-1" aria-label="減少整套組數">−</button><output id="setCount">0</output><button type="button" data-set-change="1" aria-label="增加整套組數">＋</button></div></div>
 <div id="allQuick" class="quick" hidden><label for="allSize">全部整套快速套用</label><select id="allSize"></select><button class="mini" type="button" id="applyAll">套用至所有整套</button></div>
 <div id="sets"></div>
@@ -472,7 +521,7 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 
 <div class="panel plan">
 <div class="plan-head"><div><div class="plan-kicker">PLAN B</div><h3>單件隨機出貨</h3></div><div class="plan-price">NT$600 <small>／件</small></div></div>
-<p class="plan-desc">盲盒隨機出貨，可指定尺寸，無法指定款式。可同時加選多個尺寸。</p>
+<p class="plan-desc">盲盒隨機出貨，可指定尺寸，無法指定款式。可同時加選多個尺寸。</p><a class="inline-link small" href="#sizes">查看尺寸表</a>
 <div class="single-grid" id="singles"></div>
 </div>
 
@@ -485,12 +534,12 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 <div><label for="identity">職稱／稱呼 <span class="req">*</span></label><input id="identity" name="identity" list="identityList" maxlength="50" required placeholder="社友／扶輪先進／來賓"><datalist id="identityList"><option value="社友">社友</option><option value="扶輪先進">扶輪先進</option><option value="來賓">來賓</option><option value="社長">社長</option><option value="地區代表">地區代表</option></datalist></div>
 <div><label for="phone">手機 <span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="0912345678"></div>
 <div class="full"><label for="email">Email <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="name@example.com"></div>
-<fieldset class="full"><legend style="font-size:13px;color:#d5daea">取貨方式 <span class="req">*</span></legend>
-<div class="choices">
-<label class="choice"><input type="radio" name="delivery" value="ACT-009 晚宴現場領取" checked>ACT-009 晚宴現場領取</label>
-<label class="choice"><input type="radio" name="delivery" value="寄送地址">寄送地址（郵寄）</label>
+<fieldset class="full" id="pickupMethod"><legend style="font-size:13px;color:#d5daea">取貨方式 <span class="req">*</span></legend>
+<div class="choices pickup-choices">
+<label class="choice"><input type="radio" name="pickupMethod" value="ACT-009 新春聯誼晚宴現場領取" required checked>ACT-009 新春聯誼晚宴現場領取</label>
+<label class="choice"><input type="radio" name="pickupMethod" value="郵寄配送" required>郵寄配送</label>
 </div></fieldset>
-<div class="full" id="addressWrap" hidden><label for="address">收件地址 <span class="req">*</span></label><input id="address" name="address" autocomplete="street-address" maxlength="200" placeholder="請輸入郵遞區號及完整收件地址"></div>
+<div class="full" id="addressWrap" hidden><label for="address">收件地址 <span class="req">*</span></label><input id="address" name="shippingAddress" autocomplete="street-address" maxlength="200" placeholder="請輸入郵遞區號及完整收件地址"><span class="hint">郵寄細節與運費規則將由主辦單位依您填寫的聯絡資訊通知確認。</span></div>
 <div class="bank-info full" id="payment">
 <h3>匯款資訊</h3>
 <dl>
@@ -523,6 +572,7 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 <div class="error" id="error" role="alert" hidden></div>
 <button class="btn" type="submit" id="submitBtn">送出公益認購 →</button>
 <p class="muted small" style="margin-top:12px">扣除製作成本後餘款全數捐贈桃園市推廣動物保護協會。</p>
+<p class="privacy-notice">個資聲明：本表單蒐集之資料僅供本次公益服裝統計、對帳聯繫與領取／寄送使用，不作其他用途。</p>
 </aside>
 </div>
 </form>
@@ -555,34 +605,27 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 </div></section>
 
 <section class="block alt" id="faq"><div class="wrap">
-<div class="sec-head"><div class="no">04 — FAQ</div><h2>常見問題與注意事項</h2><div class="divider"></div></div>
+<div class="sec-head"><div class="no">05 — FAQ</div><h2>常見問題與注意事項</h2><div class="divider"></div></div>
 <div class="faq-grid">
 <div>
-<details open><summary>單件隨機出貨如何分配款式？</summary><div class="detail-body"><p>單件每件 NT$600，由主辦單位依您選擇的尺寸隨機安排款式出貨，不保證款式，多件亦不保證不重複。若希望一次收齊五款且不重複，請選擇 NT$3,000 的整套收藏。</p></div></details>
+<details class="faq-new" open><summary><span class="faq-q">Q1</span><span>單件認購可以指定款式嗎？整套五件包含哪些款式？</span></summary><div class="detail-body"><p>單件認購（NT$600）採隨機款式出貨，享受開箱驚喜；整套五件組（NT$3,000）一次收藏完整五款設計（含四大服務主題款與神秘隱藏款）。</p></div></details>
+<details class="faq-new"><summary><span class="faq-q">Q2</span><span>如何領取服裝？可以在 ACT-009 新春聯誼晚宴現場領取嗎？</span></summary><div class="detail-body"><p>可於表單選擇「ACT-009 新春聯誼晚宴現場領取」或「郵寄配送」（郵寄細節與運費規則將由主辦單位依填寫聯絡資訊通知確認）。</p></div></details>
+<details class="faq-new"><summary><span class="faq-q">Q3</span><span>尺寸選錯可以更換嗎？</span></summary><div class="detail-body"><p>本活動為十週年限定公益義賣印製，下單後將依統計數量製作；若有尺碼調整需求，請於結單前聯繫主辦單位協助確認。</p></div></details>
+<details class="faq-new"><summary><span class="faq-q">Q4</span><span>義賣餘款何時捐出？會有公開明細嗎？</span></summary><div class="detail-body"><p>本次義賣扣除製作與必要成本後，餘款將全數捐贈「桃園市推廣動物保護協會」，活動結算完成後將公開捐款明細與收據以昭公信。</p></div></details>
+<details class="faq-new"><summary><span class="faq-q">Q5</span><span>匯款後如何確認訂單成立？</span></summary><div class="detail-body"><p>請依頁面所示帳戶（玉山銀行 808｜帳號 1171979086007｜戶名 陳祿元）完成匯款，並於表單填寫帳號後五碼，主辦單位核對帳款後將依您留下的電話或 LINE 聯繫確認。</p></div></details>
+<h3 class="faq-more">其他常見問題</h3>
+<details><summary>單件隨機出貨如何分配款式？</summary><div class="detail-body"><p>單件每件 NT$600，由主辦單位依您選擇的尺寸隨機安排款式出貨，不保證款式，多件亦不保證不重複。若希望一次收齊五款且不重複，請選擇 NT$3,000 的整套收藏。</p></div></details>
 <details><summary>如何付款？會經過第三方代收嗎？</summary><div class="detail-body"><p>本活動不使用線上金流，也不經二清金流。款項請直接匯入本頁「匯款資訊」所列帳戶，由主辦單位依訂單編號及匯款帳號後五碼對帳；亦可於晚宴現場由主辦單位確認收款。網站開發者不代收、不轉付款項。</p><p>銀行：玉山銀行（808）；帳號：1171979086007；戶名：陳祿元。<a class="inline-link" href="#payment">查看匯款資訊</a></p></div></details>
 <details><summary>下單時還沒匯款，可以先登記嗎？</summary><div class="detail-body"><p>可以。匯款帳號後五碼為選填，完成匯款後可在確認頁補填，或提供訂單編號聯絡主辦單位登記。主辦單位確認收款後才會安排領取或寄送。</p></div></details>
 <details><summary>可以修改尺寸、取消或更換款式嗎？</summary><div class="detail-body"><p>如需修改或取消，請盡早提供訂單編號聯絡國際扶輪 3502 地區扶青社 26-27年度地區代表 DRR Louis，由主辦單位依製作進度協助處理。單件隨機款不提供指定款式。</p></div></details>
 </div>
 <div>
-<div class="panel"><h3>尺寸參考表</h3><p class="muted small">單位：公分（cm）｜胸寬為衣物平放測量</p>
-<table><caption class="sr-only">服飾尺寸示意表</caption><thead><tr><th scope="col">尺寸</th><th scope="col">胸寬</th><th scope="col">衣長</th></tr></thead>
-<tbody>
-<tr><th scope="row">XS</th><td>46</td><td>64</td></tr>
-<tr><th scope="row">S</th><td>49</td><td>67</td></tr>
-<tr><th scope="row">M</th><td>52</td><td>70</td></tr>
-<tr><th scope="row">L</th><td>55</td><td>73</td></tr>
-<tr><th scope="row">XL</th><td>58</td><td>76</td></tr>
-<tr><th scope="row">2XL</th><td>61</td><td>79</td></tr>
-<tr><th scope="row">3XL</th><td>64</td><td>82</td></tr>
-</tbody></table>
-<p class="muted small">此表為測試用示意尺寸，非正式成衣規格；實際尺寸以定稿及廠商資料為準，可能有 1–3 公分誤差。</p>
-</div>
 <div class="panel contact"><h3>聯絡窗口</h3><p class="muted small" style="margin:8px 0 14px">國際扶輪 3502 地區扶青社 26-27年度地區代表 DRR Louis</p><a class="btn btn-ghost btn-sm" href="https://line.me/R/ti/p/@074polgg" target="_blank" rel="noopener noreferrer">3502 地區 LINE 官方帳號 ↗</a><p class="muted small" style="margin-top:10px">LINE ID：@074polgg，請註明「公益服裝」及訂單編號。</p></div>
 </div>
 </div>
 </div></section>
 </main>
-<footer><div class="wrap"><img src="./assets/rotaract-logo.png" alt="Rotaract"><div>國際扶輪 3502 地區扶青社 × ACT-009 十週年新春聯誼晚宴</div><div>3501 × 3502</div><div class="footer-actions"><a class="btn btn-register" href="https://act009.xplorekaleidoscope.com/#register" target="_blank" rel="noopener noreferrer">前往 ACT-009 活動報名頁面 ↗</a></div></div></footer>
+<footer><div class="wrap"><img src="./assets/rotaract-logo.png" alt="Rotaract"><div>國際扶輪 3502 地區扶青社 × ACT-009 十週年新春聯誼晚宴</div><div>3501 × 3502</div><div class="footer-actions"><a class="btn btn-register" href="https://act009.xplorekaleidoscope.com/#register" target="_blank" rel="noopener noreferrer">前往 ACT-009 活動報名頁面 ↗</a></div><p class="privacy-notice footer-privacy">個資聲明：本表單蒐集之資料僅供本次公益服裝統計、對帳聯繫與領取／寄送使用，不作其他用途。</p></div></footer>
 <div class="sticky-cta" id="stickyCta"><a class="btn" href="#order" id="stickyLink">立即認購公益服裝 →</a></div>
 <noscript><p style="padding:20px;text-align:center">請啟用 JavaScript 以使用認購表單。</p></noscript>
 <template id="mysteryActual"><img class="shirt-photo" src="./assets/shirt-mystery.webp" width="1000" height="1333" alt="酒精流氓背面設計｜杯中有酒・江湖有友" loading="lazy" decoding="async"></template>
@@ -606,7 +649,7 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
   ];
   const SET_PRICE = 3000, SINGLE_PRICE = 600;
   const MAX_SETS = 10, MAX_SINGLE = 50;
-  const PICKUP = "ACT-009 晚宴現場領取", SHIP = "寄送地址";
+  const PICKUP = "ACT-009 新春聯誼晚宴現場領取", SHIP = "郵寄配送";
   const $ = id => document.getElementById(id);
   const form = $("orderForm");
   const endpoint = GAS_ENDPOINT.trim();
@@ -734,7 +777,7 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
   });
 
   function delivery() {
-    const el=form.querySelector('input[name="delivery"]:checked');
+    const el=form.querySelector('input[name="pickupMethod"]:checked');
     return el ? el.value : "";
   }
   function updateDelivery() {
@@ -743,7 +786,7 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
     $("address").required=shipping;
     $("address").disabled=!shipping;
   }
-  form.querySelectorAll('input[name="delivery"]').forEach(el => el.addEventListener("change",updateDelivery));
+  form.querySelectorAll('input[name="pickupMethod"]').forEach(el => el.addEventListener("change",updateDelivery));
 
   function showErrors(errors) {
     const box=$("error");
@@ -788,6 +831,8 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
       sets:sets.map(s => ({...s.sizes})),
       singles:{...singles},
       setCount:t.setCount,singleCount:t.singleCount,totalItems:t.totalItems,totalAmount:t.totalAmount,
+      pickupMethod:delivery(),
+      shippingAddress:delivery()===SHIP?value("address"):"",
       delivery:{method:delivery(),address:delivery()===SHIP?value("address"):""},
       remittance:value("remittance"),notes:value("notes"),consent:$("consent").checked,website:value("website")
     };
@@ -803,7 +848,7 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
         "整套組數(5件$3000)":t.setCount,"整套尺寸明細":setDetails(data),
         "單件隨機數量($600)":t.singleCount,"單件尺寸明細":singleDetails(data),
         "總件數":t.totalItems,"總金額(NT$)":t.totalAmount,
-        "取貨方式":data.delivery.method,"收件地址":data.delivery.address,
+        "取貨方式":data.pickupMethod,"收件地址":data.shippingAddress,
         "匯款後五碼":data.remittance,"備註":data.notes,
         "對帳狀態":data.remittance?"待核款":"待匯款"
       };
@@ -849,11 +894,11 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
       ["單件隨機",data.singleCount+" 件"],
       ["總件數",data.totalItems+" 件"],
       ["服裝總金額",money(data.totalAmount)],
-      ["取貨方式",data.delivery.method]
+      ["取貨方式",data.pickupMethod]
     ];
     if(data.setCount) rows.push(["整套尺寸",setDetails(data)]);
     if(data.singleCount) rows.push(["單件尺寸",singleDetails(data)]);
-    if(data.delivery.address) rows.push(["收件地址",data.delivery.address]);
+    if(data.shippingAddress) rows.push(["收件地址",data.shippingAddress]);
     rows.push(["匯款後五碼",data.remittance || "尚未填寫"]);
     if(data.notes) rows.push(["備註",data.notes]);
     rows.push(["對帳狀態",data.remittance?"待核款":"待匯款"]);

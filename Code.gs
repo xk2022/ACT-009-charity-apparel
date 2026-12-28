@@ -20,8 +20,8 @@ const DESIGNS = [
 ];
 const SET_PRICE = 3000;
 const SINGLE_PRICE = 600;
-const PICKUP = 'ACT-009 晚宴現場領取';
-const SHIP = '寄送地址';
+const PICKUP = 'ACT-009 新春聯誼晚宴現場領取';
+const SHIP = '郵寄配送';
 const TIME_ZONE = 'Asia/Taipei';
 
 function json_(data) {
@@ -189,9 +189,20 @@ function validate_(data) {
     fail_('訂單數量或金額不一致，請重新整理後再試。');
   }
 
-  const delivery = object_(data.delivery, '取貨方式');
-  if ([PICKUP, SHIP].indexOf(delivery.method) === -1) fail_('取貨方式不正確。');
-  const address = delivery.method === SHIP ? text_(delivery.address, '收件地址', 200, true) : '';
+  // 新版使用 pickupMethod／shippingAddress；保留舊版頁面的 delivery 相容性。
+  let pickupMethod, shippingAddress;
+  if (data.pickupMethod !== undefined) {
+    pickupMethod = text_(data.pickupMethod, '取貨方式', 100, true);
+    shippingAddress = data.shippingAddress;
+  } else {
+    const legacy = object_(data.delivery, '取貨方式');
+    pickupMethod = legacy.method;
+    shippingAddress = legacy.address;
+    if (pickupMethod === 'ACT-009 晚宴現場領取') pickupMethod = PICKUP;
+    if (pickupMethod === '寄送地址') pickupMethod = SHIP;
+  }
+  if ([PICKUP, SHIP].indexOf(pickupMethod) === -1) fail_('取貨方式不正確。');
+  const address = pickupMethod === SHIP ? text_(shippingAddress, '收件地址', 200, true) : '';
   const remittance = remittance_(data.remittance, false);
   const notes = text_(data.notes, '備註', 500, false, true);
 
@@ -207,7 +218,7 @@ function validate_(data) {
     Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd HH:mm:ss'),
     name, organization, identity, phone, email,
     setCount, setDetails, singleCount, singleDetails.join('、'),
-    totalItems, totalAmount, delivery.method, address, remittance, notes,
+    totalItems, totalAmount, pickupMethod, address, remittance, notes,
     remittance ? '待核款' : '待匯款'
   ];
 }
