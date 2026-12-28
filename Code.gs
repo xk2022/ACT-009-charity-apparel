@@ -1,10 +1,18 @@
 /**
  * ACT-009｜3501 × 3502 十週年公益服裝義賣
- * 請從 Google Sheets「擴充功能 → Apps Script」建立，貼上全部內容。
+ * 請建立專用的 Apps Script 專案（獨立式或綁定本試算表），貼上全部內容。
+ * 請勿覆蓋原 ACT-009 活動報名專案。
  * 扣除製作成本後餘款全數捐贈桃園市推廣動物保護協會。
  * 先執行 setupSheet() 完成授權與初始化，再部署為網頁應用程式。
  */
+const DEFAULT_SPREADSHEET_ID = '1ygaHj7AEzHMg0Hcz6HAdhSQjuwcH97dpai3V8_P_LBs';
 const SHEET_NAME = '公益服裝認購紀錄';
+const SUMMARY_SHEET_NAME = '即時統計總覽';
+const DETAIL_SHEET_NAME = '尺寸明細統計';
+const DETAIL_HEADERS = ['訂單編號', '提交時間(台北)', '認購類型', '款式', '尺寸', '件數'];
+const SET_TYPE = '整套';
+const SINGLE_TYPE = '單件隨機';
+const RANDOM_DESIGN = '單件隨機款式';
 const HEADERS = [
   '訂單編號', '提交時間(台北)', '姓名', '所屬社/單位', '身分', '手機', 'Email',
   '整套組數(5件$3000)', '整套尺寸明細', '單件隨機數量($600)', '單件尺寸明細',
@@ -39,8 +47,8 @@ function spreadsheet_() {
   const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if (id) return SpreadsheetApp.openById(id);
   const active = SpreadsheetApp.getActiveSpreadsheet();
-  if (!active) throw new Error('找不到試算表，請先執行 setupSheet。');
-  return active;
+  if (active) return active;
+  return SpreadsheetApp.openById(DEFAULT_SPREADSHEET_ID);
 }
 
 function checkHeaders_(sheet) {
@@ -84,6 +92,9 @@ function setupSheet() {
   return withLock_(() => {
     const book = spreadsheet_();
     const sheet = ensureSheet_(book);
+    const details = ensureDetailSheet_(book);
+    rebuildDetails_(sheet, details);
+    ensureSummarySheet_(book);
     PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', book.getId());
     SpreadsheetApp.flush();
     console.log('已完成初始化：' + sheet.getName());
@@ -260,15 +271,20 @@ function createOrder_(sheet, data) {
       return normalizeStored_(old[i]) === String(v);
     });
     if (!same) fail_('此訂單編號已存在，但內容不同，請聯絡主辦單位。');
+    // 若前次主紀錄已寫入但尺寸明細未完成，重試時補齊，不重複新增。
+    syncOrderDetails_(sheet.getParent(), old);
     return {ok:true, orderId:row[0], duplicate:true};
   }
 
+  const details = ensureDetailSheet_(sheet.getParent());
+  const detailRows = sizeDetails_(row);
   const next = sheet.getLastRow() + 1;
   if (next > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), Math.max(100, next - sheet.getMaxRows()));
   const range = sheet.getRange(next, 1, 1, HEADERS.length);
   const numeric = [7, 9, 11, 12];
   range.setNumberFormats([HEADERS.map((h, i) => numeric.indexOf(i) >= 0 ? '0' : '@')]);
   range.setValues([row.map(safe_)]);
+  appendDetails_(details, detailRows);
   SpreadsheetApp.flush();
   return {ok:true, orderId:row[0]};
 }
@@ -306,7 +322,10 @@ function doPost(e) {
     if (action !== 'createOrder' && action !== 'updateRemittance') fail_('不支援的操作。');
 
     return withLock_(() => {
-      const sheet = ensureSheet_(spreadsheet_());
+      const book = spreadsheet_();
+      const sheet = ensureSheet_(book);
+      ensureDetailSheet_(book);
+      ensureSummarySheet_(book);
       const result = action === 'createOrder' ? createOrder_(sheet, data) : updateRemittance_(sheet, data);
       return json_(result);
     });
@@ -314,4 +333,223 @@ function doPost(e) {
     if (!err.userFacing) console.error(err);
     return json_({ok:false, error:err.userFacing ? err.message : '系統暫時無法處理，請稍後重試或聯絡主辦單位。'});
   }
+}
+
+// ---------- 尺寸明細統計 ----------
+
+function ensureDetailSheet_(book) {
+  let sheet = book.getSheetByName(DETAIL_SHEET_NAME);
+  if (!sheet) sheet = book.insertSheet(DETAIL_SHEET_NAME);
+  if (sheet.getLastRow() === 0 && sheet.getLastColumn() === 0) {
+    const header = sheet.getRange(1, 1, 1, DETAIL_HEADERS.length);
+    header.setValues([DETAIL_HEADERS])
+      .setBackground('#0a1330').setFontColor('#f3dca4')
+      .setFontWeight('bold').setWrap(true);
+    sheet.setFrozenRows(1);
+    sheet.setColumnWidths(1, DETAIL_HEADERS.length, 140);
+    sheet.setColumnWidth(1, 260);
+    sheet.setColumnWidth(2, 180);
+  }
+  const actual = sheet.getLastColumn() >= DETAIL_HEADERS.length
+    ? sheet.getRange(1, 1, 1, DETAIL_HEADERS.length).getDisplayValues()[0] : [];
+  if (DETAIL_HEADERS.some((h, i) => actual[i] !== h)) {
+    throw new Error('「' + DETAIL_SHEET_NAME + '」欄位與預期不符，已停止寫入以避免覆蓋資料。');
+  }
+  return sheet;
+}
+
+// 由主紀錄的尺寸欄位展開；同一訂單、同款式、同尺寸合併為一列。
+function sizeDetails_(row) {
+  const counts = {};
+  const result = [];
+  function add(type, design, size, qty) {
+    if (SIZES.indexOf(size) === -1 || !Number.isInteger(qty) || qty <= 0) {
+      throw new Error('訂單 ' + row[0] + ' 的尺寸明細格式不正確。');
+    }
+    const key = type + '|' + design + '|' + size;
+    if (counts[key] === undefined) {
+      counts[key] = result.length;
+      result.push([String(row[0]), String(row[1]), type, design, size, qty]);
+    } else {
+      result[counts[key]][5] += qty;
+    }
+  }
+
+  const setText = String(row[8] || '');
+  if (setText) {
+    setText.split('；').forEach(group => {
+      const match = /^第\d+組：(.+)$/.exec(group);
+      if (!match) throw new Error('訂單 ' + row[0] + ' 的整套尺寸明細格式不正確。');
+      const parts = match[1].split('、');
+      if (parts.length !== DESIGNS.length) throw new Error('訂單 ' + row[0] + ' 的整套款式不完整。');
+      parts.forEach((part, i) => {
+        const prefix = DESIGNS[i][1] + '=';
+        if (part.indexOf(prefix) !== 0) throw new Error('訂單 ' + row[0] + ' 的整套款式不正確。');
+        add(SET_TYPE, DESIGNS[i][1], part.slice(prefix.length), 1);
+      });
+    });
+  }
+
+  const singleText = String(row[10] || '');
+  if (singleText) {
+    singleText.split('、').forEach(part => {
+      const match = /^(XS|S|M|L|XL|2XL|3XL) × (\d+)$/.exec(part);
+      if (!match) throw new Error('訂單 ' + row[0] + ' 的單件尺寸明細格式不正確。');
+      add(SINGLE_TYPE, RANDOM_DESIGN, match[1], Number(match[2]));
+    });
+  }
+
+  const total = result.reduce((sum, item) => sum + item[5], 0);
+  if (total !== Number(row[11])) throw new Error('訂單 ' + row[0] + ' 的尺寸明細件數與總件數不符。');
+  return result;
+}
+
+function writeDetails_(sheet, start, rows) {
+  if (!rows.length) return;
+  const end = start + rows.length - 1;
+  if (end > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), Math.max(100, end - sheet.getMaxRows()));
+  const range = sheet.getRange(start, 1, rows.length, DETAIL_HEADERS.length);
+  range.setNumberFormats(rows.map(() => ['@', '@', '@', '@', '@', '0']));
+  range.setValues(rows);
+}
+
+function appendDetails_(sheet, rows) {
+  writeDetails_(sheet, Math.max(1, sheet.getLastRow()) + 1, rows);
+}
+
+function mainOrders_(sheet) {
+  const last = sheet.getLastRow();
+  if (last < 2) return [];
+  return sheet.getRange(2, 1, last - 1, HEADERS.length).getDisplayValues()
+    .filter(row => String(row[0]).trim() !== '');
+}
+
+function syncOrderDetails_(book, order) {
+  const details = ensureDetailSheet_(book);
+  const expected = sizeDetails_(order);
+  const last = details.getLastRow();
+  const existing = last < 2 ? [] : details.getRange(2, 1, last - 1, DETAIL_HEADERS.length)
+    .getDisplayValues().filter(row => row[0] === String(order[0]));
+  const normalize = rows => JSON.stringify(rows.map(row => row.map(String)));
+  if (normalize(existing) === normalize(expected)) return;
+  rebuildDetails_(book.getSheetByName(SHEET_NAME), details);
+}
+
+function rebuildDetails_(sheet, details) {
+  const rows = [];
+  mainOrders_(sheet).forEach(order => {
+    sizeDetails_(order).forEach(item => rows.push(item));
+  });
+  // 先完成所有解析，再覆寫明細；主紀錄不受影響。
+  const last = details.getLastRow();
+  writeDetails_(details, 2, rows);
+  if (last > rows.length + 1) {
+    details.getRange(rows.length + 2, 1, last - rows.length - 1, DETAIL_HEADERS.length).clearContent();
+  }
+}
+
+/** 手動刪除或修正主紀錄後，可在編輯器執行此函式重建尺寸明細。 */
+function rebuildSizeDetails() {
+  return withLock_(() => {
+    const book = spreadsheet_();
+    const sheet = ensureSheet_(book);
+    rebuildDetails_(sheet, ensureDetailSheet_(book));
+    SpreadsheetApp.flush();
+  });
+}
+
+// ---------- 即時統計總覽 ----------
+
+function summaryLayout_() {
+  const O = "'" + SHEET_NAME + "'!";
+  const D = "'" + DETAIL_SHEET_NAME + "'!";
+  const o = col => O + '$' + col + '$2:$' + col;
+  const d = col => D + '$' + col + '$2:$' + col;
+  const rows = [];
+  const put = (n, values) => {
+    while (rows.length < n) rows.push([]);
+    rows[n - 1] = values;
+  };
+
+  put(1, ['ACT-009｜3501 × 3502 十週年公益服裝認購統計']);
+  put(2, ['本頁以公式自動統計；請勿覆寫公式。']);
+  put(4, ['總覽指標', '數值']);
+  put(5, ['總訂單數', '=COUNTA(' + o('A') + ')']);
+  put(6, ['整套組數（5件$3,000）', '=SUM(' + o('H') + ')']);
+  put(7, ['單件隨機數量（$600）', '=SUM(' + o('J') + ')']);
+  put(8, ['總認購件數', '=SUM(' + o('L') + ')']);
+  put(9, ['總應收金額（NT$）', '=SUM(' + o('M') + ')']);
+
+  put(11, ['對帳狀態', '筆數', '金額（NT$）']);
+  ['待匯款', '待核款', '已對帳'].forEach((status, i) => {
+    const n = 12 + i;
+    let count = '=COUNTIF(' + o('R') + ',A' + n + ')';
+    let amount = '=SUMIF(' + o('R') + ',A' + n + ',' + o('M') + ')';
+    if (status === '已對帳') {
+      // 相容舊說明使用的「已核款」。
+      count += '+COUNTIF(' + o('R') + ',"已核款")';
+      amount += '+SUMIF(' + o('R') + ',"已核款",' + o('M') + ')';
+    }
+    put(n, [status, count, amount]);
+  });
+  put(15, ['其他／未填', '=B5-SUM(B12:B14)', '=B9-SUM(C12:C14)']);
+  put(16, ['合計', '=SUM(B12:B15)', '=SUM(C12:C15)']);
+
+  put(18, ['取貨方式', '筆數', '件數']);
+  [PICKUP, SHIP].forEach((method, i) => {
+    const n = 19 + i;
+    put(n, [method, '=COUNTIF(' + o('N') + ',A' + n + ')', '=SUMIF(' + o('N') + ',A' + n + ',' + o('L') + ')']);
+  });
+  put(21, ['合計', '=SUM(B19:B20)', '=SUM(C19:C20)']);
+
+  put(23, ['尺寸需求統計（件）']);
+  put(24, ['款式'].concat(SIZES, ['合計']));
+  const columns = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  DESIGNS.map(x => x[1]).concat([RANDOM_DESIGN]).forEach((design, i) => {
+    const n = 25 + i;
+    put(n, [design].concat(columns.map(col =>
+      '=SUMIFS(' + d('F') + ',' + d('D') + ',$A' + n + ',' + d('E') + ',' + col + '$24)'
+    ), ['=SUM(B' + n + ':H' + n + ')']));
+  });
+  put(31, ['各尺寸總件數'].concat(SIZES.map((size, i) =>
+    '=SUMIF(' + d('E') + ',' + columns[i] + '$24,' + d('F') + ')'
+  ), ['=SUM(B31:H31)']));
+
+  put(33, ['資料檢查', '數值']);
+  put(34, ['尺寸明細總件數', '=SUM(' + d('F') + ')']);
+  put(35, ['尺寸明細與訂單件數差異', '=B34-B8']);
+  put(36, ['檢查結果', '=IF(AND(B35=0,B34=I31),"一致","不一致：請執行 rebuildSizeDetails 重建尺寸明細")']);
+  put(38, ['說明：單件認購為隨機款式，獨立列為「單件隨機款式」，仍計入各尺寸總件數。']);
+  put(39, ['說明：「已對帳」同時計入舊稱「已核款」。手動刪除訂單時，請同步刪除「尺寸明細統計」中相同訂單編號的資料。']);
+
+  return rows.map(row => {
+    const copy = row.slice();
+    while (copy.length < 9) copy.push('');
+    return copy;
+  });
+}
+
+function ensureSummarySheet_(book) {
+  let sheet = book.getSheetByName(SUMMARY_SHEET_NAME);
+  if (!sheet) sheet = book.insertSheet(SUMMARY_SHEET_NAME);
+  if (sheet.getLastRow() !== 0 || sheet.getLastColumn() !== 0) return sheet;
+  const rows = summaryLayout_();
+  sheet.getRange(1, 1, rows.length, 9).setValues(rows);
+  sheet.getRange(1, 1, 1, 9).setBackground('#0a1330').setFontColor('#f3dca4')
+    .setFontWeight('bold').setFontSize(14);
+  [4, 11, 18, 24, 33].forEach(n => {
+    sheet.getRange(n, 1, 1, n === 24 ? 9 : (n === 4 || n === 33 ? 2 : 3))
+      .setBackground('#0a1330').setFontColor('#f3dca4').setFontWeight('bold');
+  });
+  sheet.getRange(23, 1).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+  sheet.setColumnWidth(1, 300);
+  sheet.setColumnWidths(2, 8, 110);
+  sheet.getRange('B5:B8').setNumberFormat('#,##0');
+  sheet.getRange('B9').setNumberFormat('"NT$"#,##0');
+  sheet.getRange('B12:B16').setNumberFormat('#,##0');
+  sheet.getRange('C12:C16').setNumberFormat('"NT$"#,##0');
+  sheet.getRange('B19:C21').setNumberFormat('#,##0');
+  sheet.getRange('B25:I31').setNumberFormat('#,##0');
+  return sheet;
 }
