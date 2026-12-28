@@ -502,7 +502,7 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 <div class="design-body"><div class="en">INTERNATIONAL SERVICE</div><h3>國際服務｜地球浪人</h3><p class="design-slogan">四海為家・天下皆友</p><p>四海為家，天下皆友。帶著好奇心跨越城市與國界，讓 3501 與 3502 的服務精神走向更遠的地方。</p><div class="tags"><span>國際服務</span><span>跨域交流</span></div><div class="view-toggle" role="group" aria-label="地球浪人正反面切換"><button type="button" data-view="back" data-design="international" aria-pressed="true">背面</button><button type="button" data-view="front" data-design="international" aria-pressed="false">共同正面</button></div></div>
 </article><article class="design mystery" style="--tint:#5a293b">
 <div class="design-art" id="art-mystery"><span class="design-no">05</span><span class="preview-tag">隱藏款</span><div class="art-svg"><div class="mystery-veil" role="img" aria-label="十週年隱藏款，設計尚未揭曉"><div class="mystery-ring" aria-hidden="true">?</div><span aria-hidden="true">MYSTERY EDITION</span><small aria-hidden="true">3501 × 3502</small></div></div></div>
-<div class="design-body"><div class="en" id="mysteryCategory">MYSTERY EDITION</div><h3 id="mysteryTitle">十週年隱藏款</h3><p class="design-slogan" id="mysterySlogan" hidden>杯中有酒・江湖有友</p><p>十年同行，總要留一份驚喜。這款特別設計只在拆開時揭曉，選擇整套收藏，即可一次收錄這款特別設計。</p><div class="tags"><span>隱藏款</span><span>整套必收</span><span>驚喜收藏</span></div><div class="view-toggle" id="mysteryViews" role="group" aria-label="隱藏款正反面切換" hidden><button type="button" data-view="back" data-design="mystery" aria-pressed="true">背面</button><button type="button" data-view="front" data-design="mystery" aria-pressed="false">共同正面</button></div><button type="button" class="linkbtn" id="revealMystery" aria-pressed="false">預覽隱藏款圖稿（測試用）</button></div>
+<div class="design-body"><div class="en" id="mysteryCategory">MYSTERY EDITION</div><h3 id="mysteryTitle">十週年隱藏款</h3><p class="design-slogan" id="mysterySlogan" hidden>杯中有酒・江湖有友</p><p>十年同行，總要留一份驚喜。這款特別設計只在拆開時揭曉，選擇整套收藏，即可一次收錄這款特別設計。</p><div class="tags"><span>隱藏款</span><span id="revealMystery" role="button" tabindex="0" aria-pressed="false">整套必收</span><span>驚喜收藏</span></div><div class="view-toggle" id="mysteryViews" role="group" aria-label="隱藏款正反面切換" hidden><button type="button" data-view="back" data-design="mystery" aria-pressed="true">背面</button><button type="button" data-view="front" data-design="mystery" aria-pressed="false">共同正面</button></div></div>
 </article></div>
 </div></section>
 
@@ -1049,11 +1049,10 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
   document.querySelectorAll("[data-view]").forEach(button => {
     button.addEventListener("click",() => setView(button.dataset.design,button.dataset.view));
   });
-  $("revealMystery").addEventListener("click",() => {
+  function toggleMysteryReveal() {
     const reveal=$("revealMystery").getAttribute("aria-pressed")!=="true";
     mysteryArt.innerHTML=reveal?$("mysteryActual").innerHTML:mysteryHidden;
     $("revealMystery").setAttribute("aria-pressed",String(reveal));
-    $("revealMystery").textContent=reveal?"恢復隱藏款神秘圖樣":"預覽隱藏款圖稿（測試用）";
     $("mysteryCategory").textContent=reveal?"IS IT GOOD TO DRINK?":"MYSTERY EDITION";
     $("mysteryTitle").textContent=reveal?"神秘隱藏款｜酒精流氓":"十週年隱藏款";
     $("mysterySlogan").hidden=!reveal;
@@ -1062,6 +1061,10 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
     $("mysteryViews").querySelectorAll("[data-view]").forEach(button => {
       button.setAttribute("aria-pressed",String(button.dataset.view==="back"));
     });
+  }
+  $("revealMystery").addEventListener("click",toggleMysteryReveal);
+  $("revealMystery").addEventListener("keydown",e => {
+    if(e.key==="Enter"||e.key===" ") { e.preventDefault(); toggleMysteryReveal(); }
   });
 
   document.querySelectorAll(".copy-bank").forEach(button => {
