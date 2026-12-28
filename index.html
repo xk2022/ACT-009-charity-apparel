@@ -383,7 +383,6 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 #faq summary::after{content:"+";margin-left:auto;flex:none;color:var(--gold-light);font-size:20px;line-height:1.2}
 #faq details[open]>summary::after{content:"−"}
 .faq-q{color:var(--gold);font-family:var(--latin);font-weight:700;flex:none}
-.faq-more{font-family:var(--serif);font-size:20px;margin:28px 0 14px;color:var(--gold-light)}
 #faq .detail-body{overflow-wrap:anywhere}
 .pickup-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pickup-choices .choice{line-height:1.5;min-width:0}
@@ -635,12 +634,7 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 <details class="faq-new"><summary><span class="faq-q">Q2</span><span>如何領取服裝？可以在 ACT-009 新春聯誼晚宴現場領取嗎？</span></summary><div class="detail-body"><p>可於表單選擇「ACT-009 新春聯誼晚宴現場領取」或「郵寄配送」（郵寄細節與運費規則將由主辦單位依填寫聯絡資訊通知確認）。</p></div></details>
 <details class="faq-new"><summary><span class="faq-q">Q3</span><span>尺寸選錯可以更換嗎？</span></summary><div class="detail-body"><p>本活動為十週年限定公益義賣印製，下單後將依統計數量製作；若有尺碼調整需求，請於結單前聯繫主辦單位協助確認。</p></div></details>
 <details class="faq-new"><summary><span class="faq-q">Q4</span><span>義賣餘款何時捐出？會有公開明細嗎？</span></summary><div class="detail-body"><p>本次義賣扣除製作與必要成本後，餘款將全數捐贈「桃園市推廣動物保護協會」，活動結算完成後將公開捐款明細與收據以昭公信。</p></div></details>
-<details class="faq-new"><summary><span class="faq-q">Q5</span><span>匯款後如何確認訂單成立？</span></summary><div class="detail-body"><p>請依頁面所示帳戶（玉山銀行 808｜帳號 1171979086007｜戶名 陳祿元）完成匯款，並於表單填寫帳號後五碼，主辦單位核對帳款後將依您留下的電話或 LINE 聯繫確認。</p></div></details>
-<h3 class="faq-more">其他常見問題</h3>
-<details><summary>單件隨機出貨如何分配款式？</summary><div class="detail-body"><p>單件每件 NT$600，由主辦單位依您選擇的尺寸隨機安排款式出貨，不保證款式，多件亦不保證不重複。若希望一次收齊五款且不重複，請選擇 NT$3,000 的整套收藏。</p></div></details>
-<details><summary>如何付款？會經過第三方代收嗎？</summary><div class="detail-body"><p>本活動不使用線上金流，也不經二清金流。款項請直接匯入本頁「匯款資訊」所列帳戶，由主辦單位依訂單編號及匯款帳號後五碼對帳；亦可於晚宴現場由主辦單位確認收款。網站開發者不代收、不轉付款項。</p><p>銀行：玉山銀行（808）；帳號：1171979086007；戶名：陳祿元。<a class="inline-link" href="#payment">查看匯款資訊</a></p></div></details>
-<details><summary>下單時還沒匯款，可以先登記嗎？</summary><div class="detail-body"><p>可以。匯款帳號後五碼為選填，完成匯款後可在確認頁補填，或提供訂單編號聯絡主辦單位登記。主辦單位確認收款後才會安排領取或寄送。</p></div></details>
-<details><summary>可以修改尺寸、取消或更換款式嗎？</summary><div class="detail-body"><p>如需修改或取消，請盡早提供訂單編號聯絡國際扶輪 3502 地區扶青社 26-27年度地區代表 DRR Louis，由主辦單位依製作進度協助處理。單件隨機款不提供指定款式。</p></div></details>
+<details class="faq-new"><summary><span class="faq-q">Q5</span><span>匯款後如何確認訂單成立？</span></summary><div class="detail-body"><p>請依頁面所示帳戶（玉山銀行 808｜帳號 1171979086007｜戶名 陳祿元）完成匯款，並於表單填寫帳號後五碼，主辦單位核對帳款後將依您留下的電話或 LINE 聯繫確認。</p><p>款項直接匯入上述銀行帳戶，不經第三方代收。您也可以先送出表單登記，再完成匯款；匯款帳號後五碼可於確認頁補填。</p></div></details>
 </div>
 <div>
 <div class="panel contact"><h3>聯絡窗口</h3><p class="muted small" style="margin:8px 0 14px">國際扶輪 3502 地區扶青社 26-27年度地區代表 DRR Louis</p><a class="btn btn-ghost btn-sm" href="https://line.me/R/ti/p/@074polgg" target="_blank" rel="noopener noreferrer">3502 地區 LINE 官方帳號 ↗</a><p class="muted small" style="margin-top:10px">LINE ID：@074polgg，請註明「公益服裝」及訂單編號。</p></div>
@@ -1123,7 +1117,7 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
   const sticky=document.getElementById("stickyCta");
   const mobile=matchMedia("(max-width:959px)");
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  line.href=LINE_OFFICIAL_URL;
+  line.href=document.querySelector(".contact a").getAttribute("href");
   let queued=false;
 
   function update() {
