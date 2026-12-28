@@ -393,6 +393,29 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 .footer-privacy{max-width:760px;margin:24px auto 0}
 @media(max-width:850px){.size-scroll-hint{display:block}}
 @media(max-width:599px){.pickup-choices{grid-template-columns:1fr}.size-panel{padding:12px}}
+
+.floating-actions{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;transition:bottom .25s ease,opacity .2s ease}
+.floating-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;padding:0;border-radius:50%;pointer-events:auto;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.38);transition:transform .2s ease,opacity .25s ease,visibility .25s ease,box-shadow .2s ease}
+.floating-btn svg{display:block;flex:none}
+.floating-line{background:#06C755;border:2px solid #06C755;color:#fff}
+.floating-top{background:#0c1530;border:1.5px solid #d8b46a;color:#f3dca4;opacity:0;visibility:hidden;transform:translateY(12px);pointer-events:none}
+.floating-top.is-visible{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.floating-tip{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#0c1530;color:#f3dca4;font-size:13px;line-height:1.4;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease}
+@media(hover:hover){
+ .floating-line:hover,.floating-top.is-visible:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+ .floating-btn:hover .floating-tip{opacity:1;visibility:visible}
+}
+.floating-btn:focus-visible .floating-tip{opacity:1;visibility:visible}
+@media(max-width:959px){
+ .floating-actions{right:12px;bottom:calc(16px + env(safe-area-inset-bottom));gap:10px}
+ .floating-actions.above-sticky{bottom:calc(var(--sticky-height,72px) + 12px)}
+ .floating-btn{width:48px;height:48px}
+ .floating-actions.avoid-action{opacity:0;visibility:hidden}
+ .floating-actions.avoid-action .floating-btn{pointer-events:none}
+}
+@media(hover:none){.floating-tip{display:none}}
+@media(prefers-reduced-motion:reduce){.floating-actions,.floating-btn,.floating-tip{transition:none!important}}
+@media print{.floating-actions{display:none!important}}
 </style>
 </head>
 <body>
@@ -627,12 +650,23 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 </main>
 <footer><div class="wrap"><img src="./assets/rotaract-logo.png" alt="Rotaract"><div>國際扶輪 3502 地區扶青社 × ACT-009 十週年新春聯誼晚宴</div><div>3501 × 3502</div><div class="footer-actions"><a class="btn btn-register" href="https://act009.xplorekaleidoscope.com/#register" target="_blank" rel="noopener noreferrer">前往 ACT-009 活動報名頁面 ↗</a></div><p class="privacy-notice footer-privacy">個資聲明：本表單蒐集之資料僅供本次公益服裝統計、對帳聯繫與領取／寄送使用，不作其他用途。</p></div></footer>
 <div class="sticky-cta" id="stickyCta"><a class="btn" href="#order" id="stickyLink">立即認購公益服裝 →</a></div>
+<div class="floating-actions" id="floatingActions">
+<a class="floating-btn floating-line" id="floatingLine" href="https://line.me/R/ti/p/@074polgg" target="_blank" rel="noopener noreferrer" aria-label="開啟 3502 地區 LINE 官方帳號（另開新分頁）" title="LINE 官方帳號">
+<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 4C8.3 4 2.5 9 2.5 15.2c0 5.5 4.9 10.1 11.5 11-.1.1-.4 1.2-.6 2.2-.2.8.3 1.1.9.8C15.4 28.6 29.5 23.4 29.5 15.2 29.5 9 23.7 4 16 4Z"/><text x="16" y="18.2" text-anchor="middle" fill="#06C755" font-family="Arial,Helvetica,sans-serif" font-size="8.2" font-weight="800">LINE</text></svg>
+<span class="floating-tip" aria-hidden="true">LINE 官方帳號</span>
+</a>
+<button class="floating-btn floating-top" id="floatingTop" type="button" aria-label="回到最上方" title="回到最上方" tabindex="-1" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+<span class="floating-tip" aria-hidden="true">回到最上方</span>
+</button>
+</div>
 <noscript><p style="padding:20px;text-align:center">請啟用 JavaScript 以使用認購表單。</p></noscript>
 <template id="mysteryActual"><img class="shirt-photo" src="./assets/shirt-mystery.webp" width="1000" height="1333" alt="酒精流氓背面設計｜杯中有酒・江湖有友" loading="lazy" decoding="async"></template>
 
 <script>
 // 部署 Google Apps Script 後，將 /exec 網址填入下方引號內；留空即為測試模式。
 const GAS_ENDPOINT = "";
+const LINE_OFFICIAL_URL = "https://line.me/R/ti/p/@074polgg";
 
 // 匯款資訊同 ACT-009 活動網站。
 const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶名 陳祿元";
@@ -1079,6 +1113,66 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
   renderSets();renderSingles();updateDelivery();onScroll();
 })();
 
+</script>
+<script>
+(() => {
+  "use strict";
+  const group=document.getElementById("floatingActions");
+  const line=document.getElementById("floatingLine");
+  const topButton=document.getElementById("floatingTop");
+  const sticky=document.getElementById("stickyCta");
+  const mobile=matchMedia("(max-width:959px)");
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  line.href=LINE_OFFICIAL_URL;
+  let queued=false;
+
+  function update() {
+    queued=false;
+    const visible=window.scrollY>280;
+    topButton.classList.toggle("is-visible",visible);
+    topButton.tabIndex=visible?0:-1;
+    topButton.setAttribute("aria-hidden",String(!visible));
+
+    const stickyVisible=mobile.matches && sticky.classList.contains("show") && getComputedStyle(sticky).display!=="none";
+    group.style.setProperty("--sticky-height",sticky.offsetHeight+"px");
+    group.classList.toggle("above-sticky",stickyVisible);
+
+    // 手機上避免浮動按鈕遮住表單送出或確認頁的操作按鈕。
+    let overlap=false;
+    if(mobile.matches) {
+      const bubbles=[line,...(visible?[topButton]:[])];
+      const bottom=stickyVisible?sticky.offsetHeight+12:16;
+      const actions=document.querySelectorAll("#submitBtn,#saveRemittance,#newOrder,#copyOrder");
+      for(const action of actions) {
+        const a=action.getBoundingClientRect();
+        if(!a.width || !a.height) continue;
+        let y=window.innerHeight-bottom;
+        for(let i=bubbles.length-1;i>=0;i--) {
+          const size=bubbles[i].offsetWidth;
+          const right=window.innerWidth-12,left=right-size;
+          if(a.left<right+6 && a.right>left-6 && a.top<y+6 && a.bottom>y-size-6) overlap=true;
+          y-=size+10;
+        }
+      }
+    }
+    group.classList.toggle("avoid-action",overlap);
+    group.inert=overlap;
+  }
+  function schedule() {
+    if(!queued){queued=true;requestAnimationFrame(update);}
+  }
+  topButton.addEventListener("click",() => {
+    window.scrollTo({top:0,behavior:reduced.matches?"auto":"smooth"});
+  });
+  addEventListener("scroll",schedule,{passive:true});
+  addEventListener("resize",schedule);
+  new MutationObserver(schedule).observe(sticky,{attributes:true,attributeFilter:["class"]});
+  const observer=new MutationObserver(schedule);
+  observer.observe(document.getElementById("orderForm"),{attributes:true,attributeFilter:["hidden"]});
+  observer.observe(document.getElementById("receipt"),{attributes:true,attributeFilter:["hidden"]});
+  if("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.body);
+  update();
+})();
 </script>
 </body>
 </html>
