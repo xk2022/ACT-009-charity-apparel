@@ -372,7 +372,7 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 .size-table thead th{background:#111d45;color:var(--gold-light);font-size:15px}
 .size-table tbody th{background:#0d1734;color:var(--gold-light);white-space:nowrap}
 .size-table th:first-child{position:sticky;left:0;z-index:1;min-width:64px}
-.size-table td{color:#c9cfe2;font-size:12px;line-height:1.5;background:#0a1330}
+.size-table td{color:#c9cfe2;font-size:14px;line-height:1.5;background:#0a1330;white-space:nowrap}
 .size-table tbody tr:last-child th,.size-table tbody tr:last-child td{border-bottom:0}
 .size-note{margin-top:14px;color:#c9cfe2;font-size:14px}
 .size-scroll-hint{display:none;margin-bottom:8px}
@@ -390,6 +390,8 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 .pickup-choices .choice:has(input:checked){border-color:var(--gold);background:rgba(216,180,106,.12);color:var(--gold-light)}
 .privacy-notice{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;line-height:1.8;color:var(--muted);overflow-wrap:anywhere}
 .footer-privacy{max-width:760px;margin:24px auto 0}
+.footer-donation{max-width:760px;margin:10px auto 0;padding-bottom:14px}
+@media(max-width:599px){footer{padding-bottom:150px}}
 @media(max-width:850px){.size-scroll-hint{display:block}}
 @media(max-width:599px){.pickup-choices{grid-template-columns:1fr}.size-panel{padding:12px}}
 
@@ -507,22 +509,25 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 </div></section>
 
 <section class="block" id="sizes"><div class="wrap">
-<div class="sec-head"><div class="no">03 — Size Guide</div><h2>服飾尺寸表</h2><p>提供 XS、S、M、L、XL、2XL、3XL 共七種尺寸。</p><div class="divider"></div></div>
+<div class="sec-head"><div class="no">03 — Size Guide</div><h2>UA2350 系列尺寸表</h2><p>提供 S、M、L、XL、2XL、3XL、4XL 共七種尺寸。</p><div class="divider"></div></div>
 <div class="panel size-panel">
 <p class="size-scroll-hint muted small">左右滑動可查看全部尺寸。</p>
 <div class="size-scroll" role="region" aria-label="服飾尺寸表，可左右捲動" tabindex="0">
 <table class="size-table">
-<caption class="sr-only">服飾尺寸表，單位為公分</caption>
-<thead><tr><th scope="col">尺寸</th><th scope="col">XS</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th><th scope="col">2XL</th><th scope="col">3XL</th></tr></thead>
+<caption class="sr-only">UA2350 系列尺寸表</caption>
+<thead><tr><th scope="col">尺碼</th><th scope="col">衣長（cm）</th><th scope="col">胸寬（cm）</th><th scope="col">肩寬（cm）</th><th scope="col">袖長（cm）</th><th scope="col">適合身高（cm）</th><th scope="col">適合體重（kg）</th></tr></thead>
 <tbody>
-<tr><th scope="row">胸寬</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
-<tr><th scope="row">衣長</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
-<tr><th scope="row">肩寬</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
-<tr><th scope="row">袖長</th><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td><td>待廠商提供（cm）</td></tr>
+<tr><th scope="row">S</th><td>65</td><td>50</td><td>49</td><td>18</td><td>160-170</td><td>50-60</td></tr>
+<tr><th scope="row">M</th><td>68</td><td>53</td><td>52</td><td>20</td><td>165-175</td><td>60-75</td></tr>
+<tr><th scope="row">L</th><td>71</td><td>56</td><td>55</td><td>21</td><td>170-180</td><td>75-85</td></tr>
+<tr><th scope="row">XL</th><td>74</td><td>59</td><td>58</td><td>23</td><td>175-185</td><td>85-90</td></tr>
+<tr><th scope="row">2XL</th><td>77</td><td>62</td><td>61</td><td>24</td><td>180-190</td><td>90-105</td></tr>
+<tr><th scope="row">3XL</th><td>80</td><td>65</td><td>64</td><td>26</td><td>185-195</td><td>105-115</td></tr>
+<tr><th scope="row">4XL</th><td>83</td><td>68</td><td>67</td><td>27</td><td>190-210</td><td>115-125</td></tr>
 </tbody>
 </table>
 </div>
-<p class="size-note">※ 實際胸寬／衣長尺寸表待廠商打樣確認後補齊更新，認購後若因版型需微調尺碼，將以主辦單位最終確認為準。</p>
+<p class="size-note">平放尺寸丈量，尺寸容許範圍 ±2-3cm 皆為正常值。身高體重依常規推薦，僅供參考，實際請依實物為準。</p>
 </div>
 </div></section>
 
@@ -642,7 +647,7 @@ footer .footer-actions a.btn-register{display:inline-flex;margin-top:0;text-deco
 </div>
 </div></section>
 </main>
-<footer><div class="wrap"><img src="./assets/rotaract-logo.png" alt="Rotaract"><div>國際扶輪 3502 地區扶青社 × ACT-009 十週年新春聯誼晚宴</div><div>3501 × 3502</div><div class="footer-actions"><a class="btn btn-register" href="https://act009.xplorekaleidoscope.com/#register" target="_blank" rel="noopener noreferrer">前往 ACT-009 活動報名頁面 ↗</a></div><p class="privacy-notice footer-privacy">個資聲明：本表單蒐集之資料僅供本次公益服裝統計、對帳聯繫與領取／寄送使用，不作其他用途。</p></div></footer>
+<footer><div class="wrap"><img src="./assets/rotaract-logo.png" alt="Rotaract"><div>國際扶輪 3502 地區扶青社 × ACT-009 十週年新春聯誼晚宴</div><div>3501 × 3502</div><div class="footer-actions"><a class="btn btn-register" href="https://act009.xplorekaleidoscope.com/#register" target="_blank" rel="noopener noreferrer">前往 ACT-009 活動報名頁面 ↗</a></div><p class="privacy-notice footer-privacy">個資聲明：本表單蒐集之資料僅供本次公益服裝統計、對帳聯繫與領取／寄送使用，不作其他用途。</p><p class="privacy-notice footer-donation">主辦單位保留調整最終捐款對象之權利，如有變更，將改捐予相同性質之公益單位。</p></div></footer>
 <div class="sticky-cta" id="stickyCta"><a class="btn" href="#order" id="stickyLink">立即認購公益服裝 →</a></div>
 <div class="floating-actions" id="floatingActions">
 <a class="floating-btn floating-line" id="floatingLine" href="https://line.me/R/ti/p/@074polgg" target="_blank" rel="noopener noreferrer" aria-label="開啟 3502 地區 LINE 官方帳號（另開新分頁）" title="LINE 官方帳號">
@@ -667,7 +672,7 @@ const BANK_TRANSFER_INFO = "玉山銀行（808）／帳號 1171979086007／戶�
 
 (() => {
   "use strict";
-  const SIZES = ["XS","S","M","L","XL","2XL","3XL"];
+  const SIZES = ["S","M","L","XL","2XL","3XL","4XL"];
   const DESIGNS = [
     {key:"club", name:"社務服務"},
     {key:"vocational", name:"職業服務"},

@@ -18,7 +18,11 @@ const HEADERS = [
   '整套組數(5件$3000)', '整套尺寸明細', '單件隨機數量($600)', '單件尺寸明細',
   '總件數', '總金額(NT$)', '取貨方式', '收件地址', '匯款後五碼', '備註', '對帳狀態'
 ];
-const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+const SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+// 保留舊訂單的 XS，僅供既有紀錄統計與重試。
+const LEGACY_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+const STORED_SIZES = ['XS'].concat(SIZES);
+const LEGACY_SUMMARY_HEADER = 'XS（舊訂單）';
 const DESIGNS = [
   ['club', '社務服務'],
   ['vocational', '職業服務'],
@@ -109,7 +113,7 @@ function doGet(e) {
     const sheet = book.getSheetByName(SHEET_NAME);
     if (!sheet) return json_({ok:false, service:'ACT-009 charity apparel', error:'工作表尚未初始化'});
     checkHeaders_(sheet);
-    return json_({ok:true, service:'ACT-009 charity apparel', sheet:SHEET_NAME, timeZone:TIME_ZONE});
+    return json_({ok:true, service:'ACT-009 charity apparel', sheet:SHEET_NAME, timeZone:TIME_ZONE, sizes:SIZES});
   } catch (err) {
     console.error(err);
     return json_({ok:false, service:'ACT-009 charity apparel', error:'服務尚未完成設定'});
@@ -152,7 +156,8 @@ function remittance_(value, required) {
   return digits;
 }
 
-function validate_(data) {
+function validate_(data, allowedSizes) {
+  const acceptedSizes = allowedSizes || SIZES;
   object_(data, '訂單資料');
   if (data.website) fail_('無法送出此表單。');
   if (data.consent !== true) fail_('請同意個人資料使用說明。');
@@ -169,18 +174,18 @@ function validate_(data) {
   const setDetails = data.sets.map((set, i) => {
     object_(set, '整套尺寸');
     return '第' + (i + 1) + '組：' + DESIGNS.map(d => {
-      if (SIZES.indexOf(set[d[0]]) === -1) fail_('整套尺寸不正確。');
+      if (acceptedSizes.indexOf(set[d[0]]) === -1) fail_('整套尺寸不正確。');
       return d[1] + '=' + set[d[0]];
     }).join('、');
   }).join('；');
 
   const singles = object_(data.singles, '單件尺寸');
   Object.keys(singles).forEach(size => {
-    if (SIZES.indexOf(size) === -1) fail_('單件尺寸不正確。');
+    if (acceptedSizes.indexOf(size) === -1) fail_('單件尺寸不正確。');
   });
   let singleCount = 0;
   const singleDetails = [];
-  SIZES.forEach(size => {
+  acceptedSizes.forEach(size => {
     const qty = singles[size] === undefined ? 0 : singles[size];
     if (!Number.isInteger(qty) || qty < 0 || qty > 50) fail_('單件數量不正確。');
     singleCount += qty;
@@ -261,7 +266,11 @@ function normalizeStored_(value) {
 }
 
 function createOrder_(sheet, data) {
-  const row = validate_(data);
+  let legacyRetry = false;
+  if (data && !Array.isArray(data) && typeof data === 'object' && data.orderId) {
+    legacyRetry = findRow_(sheet, orderId_(data.orderId)) !== 0;
+  }
+  const row = validate_(data, legacyRetry ? LEGACY_SIZES.concat(['4XL']) : SIZES);
   const existing = findRow_(sheet, row[0]);
   if (existing) {
     const old = sheet.getRange(existing, 1, 1, HEADERS.length).getDisplayValues()[0];
@@ -363,7 +372,7 @@ function sizeDetails_(row) {
   const counts = {};
   const result = [];
   function add(type, design, size, qty) {
-    if (SIZES.indexOf(size) === -1 || !Number.isInteger(qty) || qty <= 0) {
+    if (STORED_SIZES.indexOf(size) === -1 || !Number.isInteger(qty) || qty <= 0) {
       throw new Error('訂單 ' + row[0] + ' 的尺寸明細格式不正確。');
     }
     const key = type + '|' + design + '|' + size;
@@ -393,7 +402,7 @@ function sizeDetails_(row) {
   const singleText = String(row[10] || '');
   if (singleText) {
     singleText.split('、').forEach(part => {
-      const match = /^(XS|S|M|L|XL|2XL|3XL) × (\d+)$/.exec(part);
+      const match = /^(XS|S|M|L|XL|2XL|3XL|4XL) × (\d+)$/.exec(part);
       if (!match) throw new Error('訂單 ' + row[0] + ' 的單件尺寸明細格式不正確。');
       add(SINGLE_TYPE, RANDOM_DESIGN, match[1], Number(match[2]));
     });
@@ -503,17 +512,18 @@ function summaryLayout_() {
   put(21, ['合計', '=SUM(B19:B20)', '=SUM(C19:C20)']);
 
   put(23, ['尺寸需求統計（件）']);
-  put(24, ['款式'].concat(SIZES, ['合計']));
+  put(24, ['款式'].concat(SIZES, ['合計', LEGACY_SUMMARY_HEADER]));
   const columns = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
   DESIGNS.map(x => x[1]).concat([RANDOM_DESIGN]).forEach((design, i) => {
     const n = 25 + i;
     put(n, [design].concat(columns.map(col =>
       '=SUMIFS(' + d('F') + ',' + d('D') + ',$A' + n + ',' + d('E') + ',' + col + '$24)'
-    ), ['=SUM(B' + n + ':H' + n + ')']));
+    ), ['=SUM(B' + n + ':H' + n + ',J' + n + ')',
+      '=SUMIFS(' + d('F') + ',' + d('D') + ',$A' + n + ',' + d('E') + ',"XS")']));
   });
   put(31, ['各尺寸總件數'].concat(SIZES.map((size, i) =>
     '=SUMIF(' + d('E') + ',' + columns[i] + '$24,' + d('F') + ')'
-  ), ['=SUM(B31:H31)']));
+  ), ['=SUM(B31:H31,J31)', '=SUMIF(' + d('E') + ',"XS",' + d('F') + ')']));
 
   put(33, ['資料檢查', '數值']);
   put(34, ['尺寸明細總件數', '=SUM(' + d('F') + ')']);
@@ -524,32 +534,74 @@ function summaryLayout_() {
 
   return rows.map(row => {
     const copy = row.slice();
-    while (copy.length < 9) copy.push('');
+    while (copy.length < 10) copy.push('');
     return copy;
+  });
+}
+
+// 既有統計頁只在初始化時建立，因此需將舊版統計欄位遷移一次。
+// 只更新統計公式，不變更主訂單與尺寸明細。
+function migrateSummarySheet_(sheet) {
+  const width = Math.min(sheet.getMaxColumns(), 10);
+  const current = sheet.getRange(24, 1, 1, width).getDisplayValues()[0];
+  while (current.length < 10) current.push('');
+  const rows = summaryLayout_();
+  const expected = rows[23];
+  if (expected.every((v, i) => current[i] === v)) {
+    return;
+  }
+  const legacy = ['款式'].concat(LEGACY_SIZES, ['合計', '']);
+  if (!legacy.every((v, i) => current[i] === v)) {
+    throw new Error('「' + SUMMARY_SHEET_NAME + '」尺寸統計欄位與預期不符，已停止寫入以避免遺漏或覆蓋資料。');
+  }
+  if (sheet.getMaxColumns() < 10) sheet.insertColumnsAfter(sheet.getMaxColumns(), 10 - sheet.getMaxColumns());
+  const extraRange = sheet.getRange(1, 10, 39, 1);
+  const extra = extraRange.getFormulas().some(r => r[0] !== '') ||
+    extraRange.getDisplayValues().some(r => r[0] !== '');
+  if (extra) {
+    throw new Error('「' + SUMMARY_SHEET_NAME + '」第 J 欄已有資料，已停止遷移以避免覆蓋。');
+  }
+  sheet.getRange(24, 1, 8, 10).setValues(rows.slice(23, 31));
+  sheet.getRange(24, 1, 1, 10).setBackground('#0a1330').setFontColor('#f3dca4').setFontWeight('bold');
+  sheet.getRange('B25:J31').setNumberFormat('#,##0');
+  sheet.setColumnWidth(10, 110);
+  SpreadsheetApp.flush();
+}
+
+/** 發布新版網頁前手動執行，將既有尺寸統計更新為 S 至 4XL。 */
+function migrateSizeSummary() {
+  return withLock_(() => {
+    const book = spreadsheet_();
+    ensureSheet_(book);
+    ensureSummarySheet_(book);
+    SpreadsheetApp.flush();
   });
 }
 
 function ensureSummarySheet_(book) {
   let sheet = book.getSheetByName(SUMMARY_SHEET_NAME);
   if (!sheet) sheet = book.insertSheet(SUMMARY_SHEET_NAME);
-  if (sheet.getLastRow() !== 0 || sheet.getLastColumn() !== 0) return sheet;
+  if (sheet.getLastRow() !== 0 || sheet.getLastColumn() !== 0) {
+    migrateSummarySheet_(sheet);
+    return sheet;
+  }
   const rows = summaryLayout_();
-  sheet.getRange(1, 1, rows.length, 9).setValues(rows);
+  sheet.getRange(1, 1, rows.length, 10).setValues(rows);
   sheet.getRange(1, 1, 1, 9).setBackground('#0a1330').setFontColor('#f3dca4')
     .setFontWeight('bold').setFontSize(14);
   [4, 11, 18, 24, 33].forEach(n => {
-    sheet.getRange(n, 1, 1, n === 24 ? 9 : (n === 4 || n === 33 ? 2 : 3))
+    sheet.getRange(n, 1, 1, n === 24 ? 10 : (n === 4 || n === 33 ? 2 : 3))
       .setBackground('#0a1330').setFontColor('#f3dca4').setFontWeight('bold');
   });
   sheet.getRange(23, 1).setFontWeight('bold');
   sheet.setFrozenRows(1);
   sheet.setColumnWidth(1, 300);
-  sheet.setColumnWidths(2, 8, 110);
+  sheet.setColumnWidths(2, 9, 110);
   sheet.getRange('B5:B8').setNumberFormat('#,##0');
   sheet.getRange('B9').setNumberFormat('"NT$"#,##0');
   sheet.getRange('B12:B16').setNumberFormat('#,##0');
   sheet.getRange('C12:C16').setNumberFormat('"NT$"#,##0');
   sheet.getRange('B19:C21').setNumberFormat('#,##0');
-  sheet.getRange('B25:I31').setNumberFormat('#,##0');
+  sheet.getRange('B25:J31').setNumberFormat('#,##0');
   return sheet;
 }
